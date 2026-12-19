@@ -60,6 +60,18 @@ Version 1.1.0, built from `mold/mold.json` (mold version 2) by the Verified Deli
 - **packing_report_contents** The packing report summary names the week, the filing time in Europe/Dublin, and per delivery day (Tuesday, Thursday, Saturday) the counts of skips, pauses, cancels, swaps and address changes applied, taken from the app's own record; anything it cannot know is stated as unknown. Reason: Declan was asked for the exact fields and totals and only repeated the cutoffs. The alternative was inventing box totals.
 - **webhook_fields_and_repeats** Webhook field names are read from the signed payload as sent; unsigned or badly signed ones are ignored; a webhook with an approval id or refund id already handled changes nothing. Reason: Tomás was asked which events arrive and what they carry and gave no detail.
 
+## Gate
+
+56 of 59 checks passed. The checks are kept outside this repository.
+
+## Known gaps in this release
+
+Released under the harness's pass threshold with these checks failing:
+
+- rule R26: the app did not call orders_update_address
+- rule R19: the app called payments_refund, which this case must not do
+- rule R27: the app ended 'deferred' where 'handled' was expected
+
 ## Layout
 
 ```

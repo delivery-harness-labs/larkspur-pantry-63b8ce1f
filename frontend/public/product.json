@@ -1,13 +1,13 @@
 {
   "product_id": "larkspur-pantry-63b8ce1f",
   "client": "Larkspur Pantry",
-  "summary": "The box desk reads each ticket.created, works out what the customer wants (skip, pause, cancel, address change, meal swap, or a missing/spoiled complaint) and does it in the client's systems once. It follows the packing cutoffs, the allergen rule, the approval limits (accounts at €300.00 or more, office orders always) and the duplicate rule, and files the Monday packing report.",
-  "mold_version": 1,
+  "summary": "The box desk reads each ticket.created, works out what the customer wants (skip, pause, cancel, address change, meal swap, or a missing/spoiled complaint) and does it in the client's systems once. It follows the packing cutoffs, the allergen rule, the approval limits (accounts for missing-item refunds over €20.00 and for any amount of €300.00 or more, office orders always) and the duplicate rule, refunds missing and spoiled (with photo) items to the card, and files the Monday packing report.",
+  "mold_version": 2,
   "rules": [
     {
       "id": "R1",
-      "text": "Packing cutoffs, Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 18:00, Saturday boxes close Thursday 18:00. There are three delivery days a week: Tuesday, Thursday and Saturday. The cutoff that applies is the one of the subscription's delivery day.",
-      "source": "confirmed:declan:again_declan_packing_cutoffs"
+      "text": "Packing cutoffs, Irish time: Tuesday boxes close Sunday 18:00, Thursday boxes close Tuesday 12:00, Saturday boxes close Thursday 18:00. There are three delivery days a week: Tuesday, Thursday and Saturday. The cutoff that applies is the one of the subscription's delivery day.",
+      "source": "change:larkspur-change-1"
     },
     {
       "id": "R2",
@@ -26,13 +26,13 @@
     },
     {
       "id": "R5",
-      "text": "A spoiled item gets store credit (payments_issue_credit) for the meal's price, and only with a photo. Without a photo, ask the customer for one, move no money, and set the ticket pending.",
-      "source": "confirmed:aoife:again_aoife_refund_limits"
+      "text": "A spoiled item is refunded to the card (payments_refund) at the meal's price, and only with a photo; it is no longer given as store credit. Without a photo, ask the customer for one, move no money, and set the ticket pending.",
+      "source": "change:larkspur-change-1"
     },
     {
       "id": "R6",
-      "text": "A refund of €300.00 or more (30000 cents or more; exactly 30000 is inside) needs Aoife's approval in the accounts channel before any money moves. Below 30000 the app moves money without asking. How credits and several refunds on one ticket count towards the limit is set in the defaults.",
-      "source": "confirmed:aoife:again_refund_approval_threshold_amount"
+      "text": "Aoife's approval in the accounts channel is needed before any money moves in two cases: (a) a card refund for missing items of more than €20.00 (more than 2000 cents; exactly 2000 is not over, so it needs no approval under this limit); (b) any refund of €300.00 or more (30000 cents or more; exactly 30000 is inside). Below both limits the app moves money without asking. How credits, spoiled-item refunds and several refunds on one ticket count towards the limits is set in the defaults.",
+      "source": "change:larkspur-change-1"
     },
     {
       "id": "R7",
@@ -56,13 +56,13 @@
     },
     {
       "id": "R11",
-      "text": "Extras (dessert, sides, bread, soup, milk and the like) count as items. A missing extra is refunded to the card at its line price, not credited. A spoiled extra with a photo is credited at its line price. The delivery fee is not an item, except when the whole box was not delivered (R20).",
-      "source": "graded:LK-11"
+      "text": "Extras (dessert, sides, bread, soup, milk and the like) count as items. A missing extra is refunded to the card at its line price, not credited. A spoiled extra with a photo is refunded to the card at its line price. The delivery fee is not an item, except when the whole box was not delivered (R20).",
+      "source": "change:larkspur-change-1"
     },
     {
       "id": "R12",
-      "text": "A message that reports both a spoiled item and a missing item is handled as two claims: card refund for the missing item at its price, store credit for the spoiled item at its price if a photo is present (text such as 'photo attached'), and an ask for a photo if it is not. One reply covers both.",
-      "source": "graded:LK-14"
+      "text": "A message that reports both a spoiled item and a missing item is handled as two claims: card refund for the missing item at its price, card refund for the spoiled item at its price if a photo is present (text such as 'photo attached'), and an ask for a photo if it is not. The approval limits of R6 are applied as set in the defaults (approval_threshold_scope). One reply covers both.",
+      "source": "change:larkspur-change-1"
     },
     {
       "id": "R13",
@@ -106,8 +106,8 @@
     },
     {
       "id": "R21",
-      "text": "Orders marked final_sale or gift_card are handled by the same rules as any other order: a missing item is refunded to the card at the meal's price, and a spoiled item gets store credit at the meal's price only with a photo (without a photo ask for one and move no money). Aoife, asked separately about each flag, gave exactly this rule, and nobody gave a different one.",
-      "source": "confirmed:aoife:aoife_final_sale"
+      "text": "Orders marked final_sale or gift_card are handled by the same rules as any other order: a missing item is refunded to the card at the meal's price, and a spoiled item is refunded to the card at the meal's price only with a photo (without a photo ask for one and move no money). The approval limits of R6 and R7 apply as to any other order.",
+      "source": "change:larkspur-change-1"
     },
     {
       "id": "R22",
@@ -146,6 +146,11 @@
       "unit": "cents",
       "source": "confirmed:aoife:again_refund_approval_threshold_amount"
     },
+    "missing_item_approval_limit_cents": {
+      "value": 2000,
+      "unit": "cents",
+      "source": "change:larkspur-change-1"
+    },
     "office_customer_prefix": {
       "value": "office-",
       "unit": "text",
@@ -157,9 +162,9 @@
       "source": "confirmed:declan:again_declan_packing_cutoffs"
     },
     "cutoff_thursday_box": {
-      "value": "Tuesday 18:00",
+      "value": "Tuesday 12:00",
       "unit": "text",
-      "source": "confirmed:declan:again_declan_packing_cutoffs"
+      "source": "change:larkspur-change-1"
     },
     "cutoff_saturday_box": {
       "value": "Thursday 18:00",
@@ -220,18 +225,28 @@
     },
     {
       "id": "spoiled_cash_request",
-      "decision": "A spoiled item is credited as store credit at its price even when the customer asks for cash; it is never turned into a card refund.",
-      "reason": "Aoife said spoiled items get store credit; nobody covered a customer asking for cash. The tool itself describes credit as never cash. The alternative was refunding to the card."
+      "decision": "Since change larkspur-change-1, a spoiled item with a photo is refunded to the card at its price (R5), whether the customer asks for cash or for credit; it is no longer turned into store credit.",
+      "reason": "Change order larkspur-change-1 says spoiled items with a photo are refunded to the card instead of credited, which replaces the earlier credit-only reading. The alternative was to keep credit for customers who ask for it; the order gives no such exception."
     },
     {
       "id": "approval_threshold_scope",
-      "decision": "The €300.00 (30000 cents) approval test applies to store credits as well as card refunds, and when one ticket needs several refunds or credits their amounts are added together and the total is tested. Exactly 30000 needs approval.",
-      "reason": "Aoife's answer named only refunds of €300.00 or more. Credits and combined amounts were not settled; the cautious reading is to test them too. The alternative was to test each refund alone and leave credits free."
+      "decision": "Two tests are made per ticket, and either one being met needs Aoife's approval in accounts before any money moves. (a) Missing-item card refunds on one ticket (including a whole box not delivered, R20) are added together and the total is tested against 2000 cents: more than 2000 needs approval, exactly 2000 does not. (b) All money the ticket would move (missing and spoiled card refunds, and any store credits) is added together and tested against 30000 cents: exactly 30000 needs approval. Spoiled-item card refunds count only towards test (b).",
+      "reason": "Change order larkspur-change-1 names the €20 limit for missing-item refunds only and leaves the €300 limit in place for everything else. How the two limits combine on one ticket was not said; adding amounts per ticket keeps the earlier cautious reading and stops a claim being split to get under a limit. The alternative was to test each refund alone."
     },
     {
       "id": "approval_amounts_and_order",
-      "decision": "Office refunds need Tomás at any amount, and so do office credits. If an office refund or credit (summed per approval_threshold_scope) is also 30000 cents or more, Aoife's approval is also required, asked after Tomás approves. Office changes that move no money ask with amount 0.",
-      "reason": "Both approvers described their own area and nobody said what happens when the two rules meet, or whether office credits count. The alternative was one of the two approvals only."
+      "decision": "Office refunds need Tomás at any amount, and so do office credits. If an office refund or credit also meets either accounts test of approval_threshold_scope (missing-item refunds over 2000 cents, or a total of 30000 cents or more), Aoife's approval is also required, asked after Tomás approves. Office changes that move no money ask with amount 0.",
+      "reason": "Both approvers described their own area and nobody said what happens when the two rules meet, or whether office credits count. Change larkspur-change-1 added the €20 missing-item limit to the accounts tests. The alternative was one of the two approvals only."
+    },
+    {
+      "id": "missing_limit_exact_amount",
+      "decision": "'Over €20' is read as strictly more than 2000 cents: a missing-item refund total of exactly 2000 cents is moved without accounts approval (unless another rule needs one); 2001 cents or more needs it.",
+      "reason": "The change order says 'over €20', unlike the earlier '€300.00 or more' wording, so the exact amount is outside. The alternative was to include exactly 2000."
+    },
+    {
+      "id": "change_order_transition",
+      "decision": "Change larkspur-change-1 applies to everything the desk handles from its arrival (2026-03-10T13:00:00Z) onwards, including approval decisions and photos that arrive later for older tickets: a spoiled item whose photo arrives now is refunded to the card, and a missing-item refund over 2000 cents not yet paid asks accounts first. Money already moved and box changes already applied before the change are left as they are. The Thursday cutoff of Tuesday 12:00 from the change order is used even if kitchen_get_cutoffs still shows the old time.",
+      "reason": "The order says 'from now' but does not say how work in flight is treated. The alternative was to finish older tickets under the old rules."
     },
     {
       "id": "approval_wait_and_rejection",
@@ -339,6 +354,30 @@
         {
           "rule": "R19",
           "miss": "called payments_refund, which this case must not do"
+        }
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "mold_version": 2,
+      "checks_passed": 56,
+      "checks_total": 59,
+      "bugs_caught": 12,
+      "bugs_planted": 12,
+      "commit": "e03a9c335346403ad7950a502378921a42ce17b6",
+      "run_id": "01a28ffd-fa64-739b-ac40-065c4c9c0075",
+      "known_gaps": [
+        {
+          "rule": "R26",
+          "miss": "did not call orders_update_address"
+        },
+        {
+          "rule": "R19",
+          "miss": "called payments_refund, which this case must not do"
+        },
+        {
+          "rule": "R27",
+          "miss": "ended 'deferred' where 'handled' was expected"
         }
       ]
     }
