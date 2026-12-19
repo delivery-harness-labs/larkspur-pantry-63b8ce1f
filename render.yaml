@@ -1,0 +1,13 @@
+# Render blueprint: the backend as a free web service, built from backend/Dockerfile.
+services:
+  - type: web
+    name: larkspur-pantry-63b8ce1f-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    # DATABASE_URL, DB_SCHEMA and ACTIVITY_TOKEN are set by the harness when it deploys: this product's own
+    # schema inside the workspace's Postgres instance, reached over Render's internal network only. Add REDIS_URL the same way (a Render Key Value instance) if a later
+    # version needs a cache or a queue; this version does not.

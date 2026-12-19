@@ -1,0 +1,10 @@
+# Netlify: the frontend. Set VITE_API_URL to the backend's address in the site's environment.
+[build]
+  base = "frontend"
+  command = "npm install --no-audit --no-fund && npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
